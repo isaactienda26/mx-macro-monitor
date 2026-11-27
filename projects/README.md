@@ -4,7 +4,7 @@ Doce proyectos de portafolio, uno por jueves (dic-2026 a feb-2027). Cada carpeta
 
 | Proyecto | Tema | Publicación | Construcción | Estado |
 | :--- | :--- | :--- | :--- | :--- |
-| [P01](P01-taylor-rule/) | Output gap and Taylor rule for Mexico | jue 3-dic-2026 | vie 27-nov-2026 | Pendiente |
+| [P01](P01-taylor-rule/) | Output gap and Taylor rule for Mexico | jue 3-dic-2026 | vie 27-nov-2026 | En revisión |
 | [P02](P02-minimum-wage-2027/) | Minimum wage 2027: cash-flow and labor-cost stress test | jue 10-dic-2026 | vie 4-dic-2026 | Pendiente |
 | [P03](P03-usdmxn-hedging/) | USD/MXN hedging simulator | jue 17-dic-2026 | vie 11-dic-2026 | Pendiente |
 | [P04](P04-tax-incentives-payback/) | State tax incentives: fiscal payback calculator | jue 24-dic-2026 | vie 18-dic-2026 | Pendiente |

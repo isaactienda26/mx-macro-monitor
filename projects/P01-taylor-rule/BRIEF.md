@@ -2,7 +2,7 @@
 
 | Publicación en LinkedIn | Construcción (tarea programada) | Estado |
 | :--- | :--- | :--- |
-| jue 3-dic-2026 (8:00–9:30, centro de México) | vie 27-nov-2026, 17:00 | Pendiente |
+| jue 3-dic-2026 (8:00–9:30, centro de México) | vie 27-nov-2026, 17:00 | En revisión |
 
 ## Encargo
 
