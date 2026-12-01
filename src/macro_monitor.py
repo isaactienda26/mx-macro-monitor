@@ -170,6 +170,15 @@ def main() -> int:
             logger.info("%-14s %-9s último dato %s = %.4f", k, SERIES[k][1], data[k].index[-1].date(), data[k].iloc[-1])
 
     snap = analytics.build_snapshot(data, run_date)
+    hist_path = DATA_DIR / "history.csv"
+    if hist_path.exists():
+        h = pd.read_csv(hist_path)
+        h = h[h["run_date"] < run_date.isoformat()]
+        if len(h) and (run_date - date.fromisoformat(h["run_date"].iloc[-1])).days < 7:
+            prev = h.iloc[-1]
+            fx_prev = data["fix"][data["fix"].index <= pd.Timestamp(prev["run_date"])]
+            snap["fx"] = analytics.rebase_fx(snap["fx"], data, fx_prev.index[-1].strftime("%Y-%m-%d"), float(prev["fix"]))
+            logger.info("FIX medido contra el número anterior (%s, %.4f).", snap["fx"]["base_date"], float(prev["fix"]))
     ag = agenda_mod.window(run_date, run_time)
     text = narrative.build(snap, ag)
     peers, pw = fetch_peers(offline=args.offline)
@@ -177,6 +186,13 @@ def main() -> int:
     for w in pw:
         logger.warning(w)
     va = valueadd.build(snap, data, peers)
+    if snap["fx"].get("base") == "prev_issue":
+        va["dollar"] = None  # Fed H.10 window would overlap the previous issue
+    magazine.LEAD = calendario.cover_override(magazine.edition_number(run_date))
+    if magazine.LEAD:
+        for lang in ("es", "en"):
+            cc = magazine.cover_copy(snap, va, magazine.LEAD, lang)
+            text[lang]["headline"] = cc["title"]
     num = magazine.edition_number(run_date)
     text["es"]["post"] = magazine.post_es(snap, va, text, num)
     text["en"]["post"] = magazine.post_en(snap, va, text, num)

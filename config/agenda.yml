@@ -7,6 +7,8 @@
 #   Banxico - Calendario 2026 de anuncios de política monetaria y minutas;
 #            calendario 2026 de la Encuesta de Expectativas.
 #   Fed    - Calendario FOMC 2026 y calendario revisado 2027 (12-nov-2026).
+#   BLS    - Schedule of Selected Releases, December 2026 (horas convertidas de ET a centro de México, −1 h).
+#   Semana 1–7 dic agregada el 2026-12-01 desde cal_2026.pdf (INEGI) y el calendario de BLS.
 #
 # Mantenimiento: agregar el calendario de Banxico 2027 cuando se publique
 # (el pipeline avisa en el log cuando la cobertura queda a menos de 30 días).
@@ -27,6 +29,14 @@ events:
   - {date: 2026-11-26, time: "06:00", src: INEGI, key: enoe, es: "Empleo y desempleo, ENOE (octubre)", en: "Labor force survey, ENOE (Oct)"}
   - {date: 2026-11-26, time: "", src: Banxico, key: informe, es: "Informe Trimestral jul-sep", en: "Quarterly Report (Jul-Sep)"}
   - {date: 2026-12-01, time: "09:00", src: Banxico, key: encuesta, es: "Encuesta de expectativas (noviembre)", en: "Private-sector expectations survey (Nov)"}
+  - {date: 2026-12-01, time: "06:00", src: INEGI, key: confianza, es: "Confianza empresarial y pedidos manufactureros (noviembre)", en: "Business confidence and manufacturing orders (Nov)"}
+  - {date: 2026-12-01, time: "09:00", src: BLS, key: bls, es: "Vacantes laborales de EE. UU., JOLTS (octubre)", en: "US job openings, JOLTS (Oct)"}
+  - {date: 2026-12-02, time: "06:00", src: INEGI, key: autos, es: "Venta de vehículos ligeros (noviembre)", en: "Light-vehicle sales (Nov)"}
+  - {date: 2026-12-03, time: "06:00", src: INEGI, key: sic, es: "Indicadores cíclicos (septiembre)", en: "Cyclical indicators (Sep)"}
+  - {date: 2026-12-04, time: "06:00", src: INEGI, key: consumo, es: "Consumo privado (septiembre)", en: "Private consumption (Sep)"}
+  - {date: 2026-12-04, time: "06:00", src: INEGI, key: inversion, es: "Inversión fija bruta (septiembre)", en: "Fixed investment (Sep)"}
+  - {date: 2026-12-04, time: "07:30", src: BLS, key: bls, es: "Empleo de EE. UU. (noviembre)", en: "US jobs report (Nov)"}
+  - {date: 2026-12-07, time: "06:00", src: INEGI, key: enco, es: "Confianza del consumidor (noviembre)", en: "Consumer confidence (Nov)"}
   - {date: 2026-12-09, time: "06:00", src: INEGI, key: inpc_m, es: "Inflación de noviembre", en: "November CPI"}
   - {date: 2026-12-09, time: "13:00", src: Fed, key: fomc, es: "Decisión de la Fed (FOMC)", en: "Fed (FOMC) decision"}
   - {date: 2026-12-11, time: "06:00", src: INEGI, key: imai, es: "Actividad industrial (octubre)", en: "Industrial production (Oct)"}

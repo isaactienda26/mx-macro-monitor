@@ -6,19 +6,20 @@
 # estado: borrador | final   (borrador = propuesta por revisar)
 # Estilo: el del Comentario Económico Semanal. Oraciones de unas 21 palabras, verbos literales,
 # sin dos puntos, punto y coma ni guiones, sin jerga de mercado.
-semana: 2026-W48
-estado: final
+# BORRADOR redactado por Claude el 1-dic-2026 para que Isaac lo revise o reescriba.
+semana: 2026-W49
+estado: borrador
 cita_es: >
-  Con el tipo de cambio en estos niveles, Banxico tendrá menos margen para recortar su tasa.
+  La inflación subió por la luz y el jitomate. La decisión de diciembre dependerá más del empleo.
 cita_en: >
-  With the exchange rate at these levels, Banxico will have less room to cut its rate.
+  Electricity and tomatoes lifted inflation. Jobs, not power bills, should drive Banxico's December call.
 es: >
-  La depreciación del peso llega con una tasa de interés real de 2.2%, en la parte baja del
-  rango neutral que estima Banxico. Si el tipo de cambio se mantiene en estos niveles, Banxico
-  tendrá menos margen para recortar su tasa de interés. Sin embargo, los estudios para México
-  muestran que una depreciación tiene un efecto limitado en los precios.
+  La inflación general subió a 3.96% en la primera quincena de noviembre por el fin del subsidio
+  eléctrico y el precio del jitomate. La subyacente bajó 0.10% en la quincena y los analistas
+  redujeron su expectativa a 12 meses a 3.90%. Con el desempleo en 3.0% y 185 mil personas ocupadas
+  menos que hace un año, la decisión del 17 de diciembre dependerá más del empleo que de la electricidad.
 en: >
-  The peso's depreciation comes with the real interest rate at 2.2%, in the lower part of the
-  neutral range estimated by Banxico. If the exchange rate holds at these levels, Banxico will
-  have less room to cut its policy rate. However, studies for Mexico show that a weaker peso has
-  a limited effect on prices.
+  Headline inflation rose to 3.96% in early November, driven by the end of a summer electricity
+  subsidy and by tomato prices. Core prices fell 0.10% in the fortnight, and analysts trimmed their
+  12-month expectation to 3.90%. With unemployment at 3.0% and 185,000 fewer people employed than a
+  year ago, Banxico's December 17 call looks more about jobs than power bills.

@@ -229,6 +229,20 @@ def source(pg: Page, y: float, s: str, dark=False, x=M, maxw=CW) -> float:
 
 
 # --- copy --------------------------------------------------------------------------------------
+LEAD = None  # editorial cover override for the issue (config/ediciones.yml, field 'portada')
+
+
+def lead_of(t: dict) -> str:
+    return LEAD or t["order"][0]
+
+
+def since_label(f: dict, lang: str, num: int) -> str:
+    """What the weekly FIX comparison is measured against."""
+    if f.get("base") == "prev_issue":
+        return (f"que el {dshort(f['base_date'], 'es')}" if lang == "es" else f"than on {dshort(f['base_date'], 'en')}")
+    return "que hace una semana" if lang == "es" else "than a week ago"
+
+
 def cover_copy(s: dict, v: dict, lead: str, lang: str) -> dict:
     """Cover copy. Headline = the fact with its figure; dek = how big it is."""
     f, i, a, p = s["fx"], s["inflation"], s.get("activity") or {}, s["policy"]
@@ -261,13 +275,24 @@ def cover_copy(s: dict, v: dict, lead: str, lang: str) -> dict:
                  else f"Monthly change in IGAE; {n(a['yoy'], 1, True)}% year on year.")
         kick, src = ("Actividad económica", "Fuente: Elaboración propia con datos de INEGI.") if es else (
             "Economic activity", "Source: Author’s calculations based on INEGI data.")
+    elif lead == "expectations":
+        e = s["expectations"]
+        dn = e["exp_12m"] < e["exp_12m_prev"]
+        line = (f"EXPECTATIVAS {'BAJAN' if dn else 'SUBEN'} A {n(e['exp_12m'], 2)}%" if es
+                else f"EXPECTATIONS {'EASE' if dn else 'RISE'} TO {n(e['exp_12m'], 2)}%")
+        short = (f"Inflación que esperan los analistas a 12 meses; {n(e['exp_12m_prev'], 2)}% en la encuesta anterior." if es
+                 else f"Analysts’ 12-month inflation forecast; {n(e['exp_12m_prev'], 2)}% in the previous survey.")
+        kick, src = ("Encuesta de Banxico", "Fuente: Elaboración propia con datos de la Encuesta de Expectativas de Banxico (mediana).") if es else (
+            "Banxico survey", "Source: Author’s calculations based on Banxico’s private-sector expectations survey (median).")
     else:
         line = f"TASA EN {n(p['rate'], 2)}%" if es else f"POLICY RATE AT {n(p['rate'], 2)}%"
         short = (f"La tasa real ex ante está en {n(p['real_ex_ante'], 2)}%." if es
                  else f"The ex-ante real rate stands at {n(p['real_ex_ante'], 2)}%.")
         kick, src = ("Política monetaria", "Fuente: Elaboración propia con datos de Banxico.") if es else (
             "Monetary policy", "Source: Author’s calculations based on Banxico data.")
-    return {"kicker": kick, "lines": [line], "short": short, "dek": short, "source": src}
+    title = ((("La expectativa de inflación a 12 meses baja a " if es else "12-month inflation expectations ease to ")
+              + f"{n(s['expectations']['exp_12m'], 2)}%") if lead == "expectations" else line.capitalize())
+    return {"kicker": kick, "lines": [line], "short": short, "dek": short, "source": src, "title": title}
 
 
 # --- charts ------------------------------------------------------------------------------------
@@ -356,6 +381,9 @@ def chart_line(pg: Page, payload: dict, title: str, sub: str, x, y, w, h, band=N
     ax.plot(dts[-1:], vals[-1:], "o", ms=11, color=BLUE, mec=PAPER, mew=2)
     ax.text(dts[-1], vals[-1], f"  {n(vals[-1], 2)}", color=INK, fontsize=pt(26), family=SANS, fontweight="extra bold",
             va="center")
+    import matplotlib.dates as mdates
+    ax.xaxis.set_major_locator(mdates.YearLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     return ax
 
 
@@ -423,7 +451,7 @@ def byline(pg: Page, x: float, y: float, lang: str, dark: bool = False):
 def page_cover(s, v, t, lang, num, run) -> Page:
     es = lang == "es"
     pg = Page()
-    lead = t["order"][0]
+    lead = lead_of(t)
     cc = cover_copy(s, v, lead, lang)
     pg.rect(0, 0, W, 250, BLUE)
     draw_logo(pg.ax, M, 52, 104, PAPER, PAPER, BLUE, accent=PAPER)
@@ -447,6 +475,10 @@ def page_cover(s, v, t, lang, num, run) -> Page:
     elif lead == "inflation":
         chart_line(pg, s["inflation"]["chart"], "Inflación anual, %" if es else "Annual inflation, %",
                    "Franja: intervalo de Banxico (2%–4%)" if es else "Band: Banxico's 2%–4% range", M, y, CW, bottom - y, band=(2, 4))
+    elif lead == "expectations":
+        chart_line(pg, s["expectations"]["chart"], "Expectativa de inflación a 12 meses, mediana, %" if es
+                   else "12-month inflation expectation, median, %",
+                   "Franja: intervalo de Banxico (2%–4%)" if es else "Band: Banxico's 2%–4% range", M, y, CW, bottom - y, band=(2, 4))
     elif lead == "activity":
         chart_line(pg, s["activity"]["yoy_chart"], "IGAE, variación anual, %" if es else "IGAE, year-on-year change, %",
                    "Serie desestacionalizada" if es else "Seasonally adjusted", M, y, CW, bottom - y)
@@ -469,12 +501,25 @@ def page_thermo(s, v, t, lang, num, run) -> Page:
                     "real_rate": "Real rate (ex ante)", "fx": "Peso vs. dollar (w/w)", "activity": "Economic activity (m/m)"}}[lang]
     word = {"es": {"estable": "Estable", "vigilancia": "Vigilancia", "tension": "Tensión", "na": "s. d."},
             "en": {"estable": "Stable", "vigilancia": "Watch", "tension": "Alert", "na": "n/a"}}[lang]
+    mo = lambda iso: MES[lang][int(iso[5:7]) - 1]
+    ip, ep = mo(s["inflation"]["period"]), mo((s.get("expectations") or {}).get("period", s["inflation"]["period"]))
+    for k in ("inflation", "core"):
+        names[k] += f" ({ip})"
+    names["expectations"] += f" ({ep})"
+    if s["fx"].get("base") == "prev_issue":
+        names["fx"] = (f"Peso vs. dólar (desde {dshort(s['fx']['base_date'], 'es')})" if es
+                       else f"Peso vs. dollar (since {dshort(s['fx']['base_date'], 'en')})")
+    if s.get("activity"):
+        names["activity"] = (f"Actividad ({mo(s['activity']['period'])}, mensual)" if es
+                             else f"Economic activity ({mo(s['activity']['period'])}, m/m)")
     red = [names[r["key"]].lower() for r in rows if r["state"] == "tension"]
     if es:
-        title = f"{sc['tension']} DE 6 SEÑALES EN ROJO" if sc["tension"] else "NINGUNA SEÑAL EN ROJO"
+        title = (f"{sc['tension']} DE 6 SEÑALES EN ROJO" if sc["tension"] else
+                 f"CERO EN ROJO, {sc['vigilancia']} EN VIGILANCIA" if sc["vigilancia"] else "NINGUNA SEÑAL EN ROJO")
         dek = (f"En tensión: {' y '.join(red)}." if red else "Ninguna de las seis señales está en tensión.")
     else:
-        title = f"{sc['tension']} OF 6 SIGNALS FLASH RED" if sc["tension"] else "NO RED FLAGS"
+        title = (f"{sc['tension']} OF 6 SIGNALS FLASH RED" if sc["tension"] else
+                 f"NO REDS, {sc['vigilancia']} ON WATCH" if sc["vigilancia"] else "NO RED FLAGS")
         red_en = [{"Exchange rate": "the exchange rate", "Economic activity": "economic activity"}.get(names[r["key"]], names[r["key"]].lower())
                   for r in rows if r["state"] == "tension"]
         dek = (f"On alert: {' and '.join(red_en)}." if red_en else "None of the six signals is on alert.")
@@ -595,6 +640,9 @@ def page_business(s, v, t, lang, num, run) -> Page:
     ic = v["import_cost"]
     up = ic["diff"] >= 0
     title = ("IMPORTAR CUESTA MÁS" if up else "IMPORTAR CUESTA MENOS") if es else ("IMPORTS GOT PRICIER" if up else "IMPORTS GOT CHEAPER")
+    if abs(s["fx"]["chg_1w_pct"] or 0) < 0.5:
+        pc = n(abs(s["fx"]["chg_1w_pct"] or 0), 1)
+        title = (f"EL COSTO {'SUBE' if up else 'BAJA'} {pc}%" if es else f"IMPORT COSTS {'UP' if up else 'DOWN'} {pc}%")
     dek = "Por cada USD 100,000 importados pagas hoy:" if es else "For every US$100,000 in imports, you now pay:"
     y = inner(pg, "Para tu empresa" if es else "For your business", title, dek, num, run, lang, 5)
     big = f"{abs(ic['diff']):,.0f}"
@@ -603,8 +651,8 @@ def page_business(s, v, t, lang, num, run) -> Page:
     y += max(0, (Y_SRC - 60 - y - block) / 2) - 20
     pg.text(M - 4, y, big, size, BLUE, DISPLAY, "extra bold")
     y += size * 1.0 + 30
-    pg.text(M, y, (f"pesos {'más' if up else 'menos'} que hace una semana." if es
-                   else f"{'more' if up else 'fewer'} pesos than a week ago."), 40, INK, SERIF_D, "medium", "italic")
+    pg.text(M, y, (f"pesos {'más' if up else 'menos'} {since_label(s['fx'], 'es', num)}." if es
+                   else f"{'more' if up else 'fewer'} pesos {since_label(s['fx'], 'en', num)}."), 40, INK, SERIF_D, "medium", "italic")
     src_line(pg, "Fuente: Cálculo propio con el FIX de Banxico. La cuenta completa, en el texto del post." if es
              else "Source: Author’s calculation based on Banxico’s FIX rate. Full math in the post.")
     footer(pg, 5, lang)
@@ -691,7 +739,7 @@ def edition_number(run: date) -> int:
 def post_es(s: dict, v: dict, t: dict, num: int) -> str:
     """Post text. The pages carry one idea each; method, math and sources live here."""
     tl = t["es"]
-    lead = tl["order"][0]
+    lead = lead_of(tl)
     cc = cover_copy(s, v, lead, "es")
     run = date.fromisoformat(s["run_date"])
     f, p, sc, pr, db, ic, rk = s["fx"], s["policy"], v["thermo_score"], v["peers"], v["dollar"], v["import_cost"], v["fx_rank"]
@@ -710,11 +758,15 @@ def post_es(s: dict, v: dict, t: dict, num: int) -> str:
         lines.append(f"→ ¿Por qué cayó el peso? Del {dshort(db['start'], 'es')} al {dshort(db['end'], 'es')}: "
                      f"real {n(-db['usd_brl'], 1, True)}%, peso {n(-db['usd_mxn_h10'], 1, True)}% y dólar frente a una "
                      f"canasta amplia {n(db['usd_broad'], 1, True)}%.")
-    lines.append(f"→ Importar USD 100,000 cuesta {abs(ic['diff']):,.0f} pesos {'más' if ic['diff'] >= 0 else 'menos'} que hace una semana.")
+    lines.append(f"→ Importar USD 100,000 cuesta {abs(ic['diff']):,.0f} pesos {'más' if ic['diff'] >= 0 else 'menos'} {since_label(f, 'es', num)}.")
     mine = f"Mi lectura: {tl['note']['text'][0].lower() + tl['note']['text'][1:]}\n\n" if tl.get("note") else ""
     how = ["Cómo lo calculo:",
-           f"• Importación: USD 100,000 × FIX de hoy ({n(f['value'], 2)}) menos USD 100,000 × FIX de hace 7 días ({n(f['value_1w_ago'], 2)}).",
-           f"• Ranking: {rk['n_weeks']} cambios semanales del FIX desde {mshort(rk['start'], 'es')} (cierre del viernes).",
+           f"• Importación: USD 100,000 × FIX de hoy ({n(f['value'], 2)}) menos USD 100,000 × FIX "
+           + (f"del Nº {num - 1} ({dshort(f['base_date'], 'es')}, {n(f['value_1w_ago'], 2)})." if f.get("base") == "prev_issue"
+              else f"de hace 7 días ({n(f['value_1w_ago'], 2)})."),
+           *([f"• Ranking: {rk['n_weeks']} cambios semanales del FIX desde {mshort(rk['start'], 'es')} (cierre del viernes)."] if lead == "fx" else []),
+           *([f"• Expectativas: mediana de la Encuesta de Banxico ({mshort(s['expectations']['period'], 'es')}); la tasa real ex ante usa la media "
+              f"({n(s['expectations'].get('exp_12m_mean'), 2)}%)."] if lead == "expectations" else []),
            "• Termómetro: inflación, subyacente y expectativas son estables a ±0.5 pp de la meta de 3% y entran en tensión fuera de 2%–4%; "
            "la tasa real, frente al rango neutral de Banxico (1.8%–3.6%); tipo de cambio y actividad, por desviaciones estándar frente a su historia (tensión desde 2).",
            "• Tasa real de pares: tasa de política menos inflación anual" + (f" de {mshort(pr['cpi_month'], 'es')}" if pr else "") + "."]
@@ -727,7 +779,7 @@ def post_es(s: dict, v: dict, t: dict, num: int) -> str:
 
 
 def comment_en(s: dict, v: dict, t: dict, num: int) -> str:
-    lead = t["en"]["order"][0]
+    lead = lead_of(t["en"])
     cc = cover_copy(s, v, lead, "en")
     sc, ic, pr, db = v["thermo_score"], v["import_cost"], v["peers"], v["dollar"]
     note = t["en"].get("note")
@@ -740,7 +792,7 @@ def comment_en(s: dict, v: dict, t: dict, num: int) -> str:
         parts.append(f"Not dollar strength: the real fell {n(db['usd_brl'])}% and the peso {n(db['usd_mxn_h10'])}%, "
                      f"while the broad dollar index rose just {n(db['usd_broad'])}%." if db["usd_broad"] < db["usd_mxn_h10"] / 2 else
                      f"The broad dollar index rose {n(db['usd_broad'])}%.")
-    parts.append(f"A USD 100,000 import now costs MXN {abs(ic['diff']):,.0f} {'more' if ic['diff'] >= 0 else 'less'} than a week ago.")
+    parts.append(f"A USD 100,000 import now costs MXN {abs(ic['diff']):,.0f} {'more' if ic['diff'] >= 0 else 'less'} {since_label(s['fx'], 'en', num)}.")
     mine = f"\n\nMy take: {note['text']}" if note else ""
     return " ".join(parts) + mine + "\n\nOfficial data from Banxico, INEGI, the BIS and the Federal Reserve."
 
@@ -753,7 +805,7 @@ def post_en(s: dict, v: dict, t: dict, num: int) -> str:
     """Main post (English first). The audience is mostly senior economists at multilaterals and banks:
     pages stay light; method, assumptions and sources live here."""
     tl = t["en"]
-    lead = tl["order"][0]
+    lead = lead_of(tl)
     cc = cover_copy(s, v, lead, "en")
     f, sc, pr, db, ic, rk = s["fx"], v["thermo_score"], v["peers"], v["dollar"], v["import_cost"], v["fx_rank"]
     names = {"inflation": "inflation", "core": "core", "expectations": "expectations", "real_rate": "real rate",
@@ -769,11 +821,15 @@ def post_en(s: dict, v: dict, t: dict, num: int) -> str:
     if db:
         lines.append(f"→ Peso or dollar? {dshort(db['start'], 'en')}–{dshort(db['end'], 'en')}: BRL {n(-db['usd_brl'], 1, True)}%, "
                      f"MXN {n(-db['usd_mxn_h10'], 1, True)}%, broad dollar index {n(db['usd_broad'], 1, True)}% (Fed H.10, Friday to Friday).")
-    lines.append(f"→ A USD 100,000 import costs MXN {abs(ic['diff']):,.0f} {'more' if ic['diff'] >= 0 else 'less'} than a week ago.")
+    lines.append(f"→ A USD 100,000 import costs MXN {abs(ic['diff']):,.0f} {'more' if ic['diff'] >= 0 else 'less'} {since_label(f, 'en', num)}.")
     mine = f"My take: {tl['note']['text']}\n\n" if tl.get("note") else ""
     how = ["How I calculate it:",
-           f"• Import cost: USD 100,000 × today's FIX ({n(f['value'], 2)}) minus USD 100,000 × the FIX 7 days earlier ({n(f['value_1w_ago'], 2)}).",
-           f"• Ranking: {rk['n_weeks']} weekly changes in the FIX since {mshort(rk['start'], 'en')} (Friday close).",
+           f"• Import cost: USD 100,000 × today's FIX ({n(f['value'], 2)}) minus USD 100,000 × the FIX "
+           + (f"used in No. {num - 1} ({dshort(f['base_date'], 'en')}, {n(f['value_1w_ago'], 2)})." if f.get("base") == "prev_issue"
+              else f"7 days earlier ({n(f['value_1w_ago'], 2)})."),
+           *([f"• Ranking: {rk['n_weeks']} weekly changes in the FIX since {mshort(rk['start'], 'en')} (Friday close)."] if lead == "fx" else []),
+           *([f"• Expectations: median of Banxico's private-sector survey ({mshort(s['expectations']['period'], 'en')}); the ex-ante real rate uses "
+              f"the mean ({n(s['expectations'].get('exp_12m_mean'), 2)}%)."] if lead == "expectations" else []),
            "• Thermometer: headline, core and expectations are stable within ±0.5 pp of the 3% target and in tension outside 2%–4%; "
            "the real rate is read against Banxico's neutral range (1.8%–3.6%, 2024 estimate); FX and activity by standard deviations "
            "versus their own history (tension from 2σ).",
@@ -790,7 +846,7 @@ def post_en(s: dict, v: dict, t: dict, num: int) -> str:
 def comment_es(s: dict, v: dict, t: dict, num: int) -> str:
     """Spanish version for the first comment, trimmed to LinkedIn's comment limit."""
     tl = t["es"]
-    cc = cover_copy(s, v, tl["order"][0], "es")
+    cc = cover_copy(s, v, lead_of(tl), "es")
     sc, ic, pr, db = v["thermo_score"], v["import_cost"], v["peers"], v["dollar"]
     head = f"Versión en español · MX Macro Monitor Nº {num}: {cc['lines'][0].capitalize()}. {cc['short']}"
     opt = []  # dropped first if the comment is too long
@@ -802,7 +858,7 @@ def comment_es(s: dict, v: dict, t: dict, num: int) -> str:
         opt.insert(0, f"Por su tasa real ex post ({n(mx['real'])} pp), México ocupa el lugar {pr['mx_rank']} de {pr['n']} pares.")
     core = [f"Termómetro MX Macro: {sc['tension']} de 6 señales en tensión, {sc['vigilancia']} en vigilancia y {sc['estable']} estable"
             + ("s" if sc["estable"] != 1 else "") + ".",
-            f"Importar USD 100,000 cuesta {abs(ic['diff']):,.0f} pesos {'más' if ic['diff'] >= 0 else 'menos'} que hace una semana."]
+            f"Importar USD 100,000 cuesta {abs(ic['diff']):,.0f} pesos {'más' if ic['diff'] >= 0 else 'menos'} {since_label(s['fx'], 'es', num)}."]
     tail = (f"\n\nMi lectura: {tl['note']['text']}" if tl.get("note") else "") + "\n\nDatos oficiales de Banxico, INEGI, BIS y Reserva Federal."
     while True:
         body = " ".join([head, core[0], *opt, core[1]]) + tail
@@ -812,19 +868,25 @@ def comment_es(s: dict, v: dict, t: dict, num: int) -> str:
 
 
 def alt_text_en(s: dict, v: dict, t: dict, num: int) -> str:
-    cc = cover_copy(s, v, t["en"]["order"][0], "en")
+    cc = cover_copy(s, v, lead_of(t["en"]), "en")
     sc, ic = v["thermo_score"], v["import_cost"]
+    inside = [f"{sc['tension']} of 6 thermometer signals in tension",
+              "Mexico's real rate versus Brazil, Colombia, Chile, the United States and Peru" if v.get("peers") else None,
+              "whether the move came from the peso or the dollar" if v.get("dollar") else None,
+              f"a USD 100,000 import costs MXN {abs(ic['diff']):,.0f} {'more' if ic['diff'] >= 0 else 'less'} {since_label(s['fx'], 'en', num)}",
+              "the week ahead and contact"]
     return (f"{TOTAL}-page document, MX Macro Monitor No. {num}, by Isaac Tienda. Cover: {cc['lines'][0].lower()}; {cc['short']} "
-            f"Inside: {sc['tension']} of 6 thermometer signals in tension; Mexico's real rate versus Brazil, Colombia, Chile, the "
-            f"United States and Peru; whether the move came from the peso or the dollar; a USD 100,000 import costs MXN "
-            f"{abs(ic['diff']):,.0f} {'more' if ic['diff'] >= 0 else 'less'} than a week ago; the week ahead and contact.")
+            "Inside: " + "; ".join(x for x in inside if x) + ".")
 
 
 def alt_text(s: dict, v: dict, t: dict, num: int) -> str:
-    cc = cover_copy(s, v, t["es"]["order"][0], "es")
+    cc = cover_copy(s, v, lead_of(t["es"]), "es")
     sc, ic = v["thermo_score"], v["import_cost"]
-    return (f"Documento de {TOTAL} páginas, MX Macro Monitor Nº {num}, por Isaac Tienda. Portada: {cc['lines'][0].lower()}; "
-            f"{cc['short']} Página 2: {sc['tension']} de 6 señales del termómetro en rojo. Página 3: tasa real de México frente a "
-            "Brasil, Colombia, Chile, Estados Unidos y Perú. Página 4: el real y el peso cayeron más de lo que subió el dólar. "
-            f"Página 5: importar USD 100,000 cuesta {abs(ic['diff']):,.0f} pesos {'más' if ic['diff'] >= 0 else 'menos'} que hace una semana. "
-            "Página 6: agenda, siguiente número y contacto.")
+    pages = [f"{sc['tension']} de 6 señales del termómetro en rojo",
+             "tasa real de México frente a Brasil, Colombia, Chile, Estados Unidos y Perú" if v.get("peers") else None,
+             "el real y el peso frente al dólar" if v.get("dollar") else None,
+             f"importar USD 100,000 cuesta {abs(ic['diff']):,.0f} pesos {'más' if ic['diff'] >= 0 else 'menos'} {since_label(s['fx'], 'es', num)}",
+             "agenda, siguiente número y contacto"]
+    pages = [x for x in pages if x]
+    return (f"Documento de {TOTAL} páginas, MX Macro Monitor Nº {num}, por Isaac Tienda. Portada: {cc['lines'][0].lower()}; {cc['short']} "
+            + " ".join(f"Página {k}: {x}." for k, x in enumerate(pages, 2)))

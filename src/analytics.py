@@ -94,7 +94,8 @@ def expectations_block(d: Dict[str, pd.Series]) -> Optional[dict]:
     e = d.get("exp_12m")
     if e is None or not len(e):
         return None
-    out = {"period": e.index[-1].strftime("%Y-%m"), "exp_12m": _r(e.iloc[-1]), "exp_12m_prev": _r(e.iloc[-2])}
+    out = {"period": e.index[-1].strftime("%Y-%m"), "exp_12m": _r(e.iloc[-1]), "exp_12m_prev": _r(e.iloc[-2]),
+           "chart": _series_payload(e, 37)}
     ec = d.get("exp_core_12m")
     if ec is not None and len(ec):
         out["exp_core_12m"] = _r(ec.iloc[-1])
@@ -166,6 +167,7 @@ def fx_block(d: Dict[str, pd.Series]) -> dict:
     # most recent prior week with a move at least as large in the same direction
     cur = pct(v, w) or 0.0
     prior = wk.iloc[:-1]
+    prior = prior[prior.index <= t - pd.Timedelta(days=7)]  # skip weeks that overlap the current window
     same = prior[(np.sign(prior) == np.sign(cur)) & (prior.abs() >= abs(cur))] if cur else prior.iloc[0:0]
     largest_since = same.index[-1].strftime("%Y-%m-%d") if len(same) else None
     return {
@@ -198,6 +200,18 @@ def activity_block(d: Dict[str, pd.Series]) -> Optional[dict]:
         "chart": _series_payload(s, 37),
         "yoy_chart": _series_payload(yoy.dropna(), 37),
     }
+
+
+def rebase_fx(fx: dict, d: Dict[str, pd.Series], base_date: str, base_value: float) -> dict:
+    """Measure the peso against the FIX used in the previous issue, so two issues never count the same move."""
+    s = d["fix"]
+    t = s.index[-1]
+    cur = pct(float(s.iloc[-1]), base_value)
+    weekly = s.resample("W-FRI").last().pct_change().dropna() * 100
+    weekly = weekly[weekly.index < t - pd.Timedelta(days=7)]
+    z = zscore_prior(pd.concat([weekly, pd.Series([cur], index=[t])]), ZSCORE_WINDOW_WEEKS)
+    return {**fx, "value_1w_ago": round(base_value, 4), "chg_1w_pct": _r(cur), "z_1w": _r(z), "signal": signal(z),
+            "largest_since": None, "base": "prev_issue", "base_date": base_date}
 
 
 def build_snapshot(d: Dict[str, pd.Series], run_date: date) -> dict:

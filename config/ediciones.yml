@@ -7,3 +7,4 @@ excepciones:
   - numero: 2
     fecha: 2026-12-01   # martes; se omite el lunes 30-nov
     motivo: Incluir la Encuesta de Expectativas de Banxico (1-dic, 09:00 h)
+    portada: expectations   # portada editorial: la encuesta; el FIX apenas se movió desde el Nº 1

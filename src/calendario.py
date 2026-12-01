@@ -22,15 +22,23 @@ def _cfg() -> dict:
     first = d.get("primer_lunes", date(2026, 11, 23))
     first = first if isinstance(first, date) else date.fromisoformat(str(first))
     exc: Dict[int, date] = {}
+    cover: Dict[int, str] = {}
     for e in d.get("excepciones") or []:
         f = e["fecha"]
         exc[int(e["numero"])] = f if isinstance(f, date) else date.fromisoformat(str(f))
-    return {"first": first, "exc": exc}
+        if e.get("portada"):
+            cover[int(e["numero"])] = str(e["portada"])
+    return {"first": first, "exc": exc, "cover": cover}
 
 
 def issue_date(num: int) -> date:
     c = _cfg()
     return c["exc"].get(num, c["first"] + timedelta(days=7 * (num - 1)))
+
+
+def cover_override(num: int):
+    """Editorial choice of cover story for one issue (ediciones.yml, field 'portada')."""
+    return _cfg()["cover"].get(num)
 
 
 def edition_number(run: date) -> int:
