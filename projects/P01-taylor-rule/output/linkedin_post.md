@@ -25,7 +25,7 @@ Robustness
 Eight specifications (HP or Hamilton gap; headline, core or 12-month expected inflation from Banxico’s survey; with and without pandemic dummies): the distance runs from −43 to +18 bp, all inside the band. Expectations-based rules give the highest implied rates (6.88%–6.93%).
 
 Limitations
-HP has end-point bias; Hamilton’s gap echoes the 2020 trough in 2022. With a lagged dependent variable and serially correlated residuals (DW 0.85), OLS can overstate inertia; GMM is the next step. The long-run intercept is imprecise (2.23%, s.e. 1.87), so I do not read a neutral rate off it. For reference, Banxico’s neutral real range is 1.8%–3.6%; the ex ante real rate stands at 2.23%.
+HP has end-point bias; Hamilton’s gap echoes the 2020 trough in 2022. With a lagged dependent variable and serially correlated residuals (DW 0.85), OLS can overstate inertia; GMM is the next step. The long-run intercept is imprecise (2.23%, s.e. 1.87), so I do not read a neutral rate off it. For reference, Banxico’s neutral real range is 1.8%–3.6%; the ex ante real rate (Nov 2026 survey) stands at 2.34%.
 
 Policy takeaway
 On Q3 2026 data, the observed rate sits 14 bp above the rule-implied rate, inside ±50 bp. The target has since moved to 6.25% (Nov 6). This is a distance, not a forecast.

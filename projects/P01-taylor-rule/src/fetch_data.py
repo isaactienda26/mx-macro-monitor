@@ -1,7 +1,7 @@
 """
 P01 · Download every input from official sources into ../data/.
 
-Sources (no API token needed; see README):
+Sources (no API token needed; tokens are optional, see README):
   * INEGI  · Producto Interno Bruto Trimestral, series desestacionalizadas, millones de pesos de 2018
              (tabulado pibt_cte_valor.xlsx, Sistema de Cuentas Nacionales de México).
   * Banxico · Sistema de Información Económica (SIE), public CSV export:
@@ -12,8 +12,9 @@ Sources (no API token needed; see README):
              for Mexico, Brazil, Chile, Colombia and Peru. For Mexico the BIS series is the bank funding
              rate until 20-Jan-2008 and Banxico's target rate from 21-Jan-2008 (source: Banco de México).
 
-If BANXICO_TOKEN is set in the environment (.env), the SIE REST API is used instead of the public
-export. The token is read from the environment only and is never printed or written to disk.
+If BANXICO_TOKEN / INEGI_TOKEN are set in the environment (.env), the SIE REST API and INEGI's BIE API
+(indicator 736181) are used instead of the public files. Tokens are read from the environment only and are
+never printed or written to disk.
 
 Usage:  python src/fetch_data.py
 """
@@ -48,7 +49,32 @@ PEERS = ["MX", "BR", "CL", "CO", "PE"]
 
 
 # --- INEGI ------------------------------------------------------------------------------------
+INEGI_API = "https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/INDICATOR"
+INEGI_GDP_ID = "736181"  # BIE: PIB trimestral, series desestacionalizadas, millones de pesos de 2018
+
+
+def fetch_gdp_api(session: requests.Session, token: str) -> pd.DataFrame:
+    """Same series through INEGI's BIE API (token from the environment; never logged)."""
+    try:
+        r = session.get(f"{INEGI_API}/{INEGI_GDP_ID}/es/00/false/BIE-BISE/2.0/{token}?type=json", timeout=90)
+        r.raise_for_status()
+        obs = r.json()["Series"][0]["OBSERVATIONS"]
+    except requests.RequestException as exc:
+        raise RuntimeError(str(exc).replace(token, "***")) from None
+    rows = []
+    for o in obs:
+        y, q = str(o["TIME_PERIOD"]).split("/")
+        v = pd.to_numeric(o["OBS_VALUE"], errors="coerce")
+        if pd.notna(v):
+            rows.append((f"{y}Q{int(q)}", float(v)))
+    out = pd.DataFrame(rows, columns=["quarter", "gdp_sa_mxn_mn_2018"])
+    return out[out["quarter"] >= "1993Q1"].sort_values("quarter").reset_index(drop=True)
+
+
 def fetch_gdp(session: requests.Session) -> pd.DataFrame:
+    token = os.getenv("INEGI_TOKEN")
+    if token:
+        return fetch_gdp_api(session, token)
     r = session.get(INEGI_PIB, timeout=90)
     r.raise_for_status()
     x = pd.read_excel(io.BytesIO(r.content), header=None)

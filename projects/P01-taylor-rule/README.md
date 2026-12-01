@@ -7,7 +7,7 @@ Brief (Spanish): [BRIEF.md](BRIEF.md) · LinkedIn publication: Thursday, Dec 3, 
 
 Is Banco de México's (Banxico) policy rate where its own reaction function since 2005 says it should be? The answer is a distance in basis points between the observed target rate and the rate implied by an estimated inertial Taylor rule. It is not a forecast.
 
-## Results (data as of Nov 27, 2026)
+## Results (data as of Dec 1, 2026)
 
 | | Q3 2026 |
 | :--- | ---: |
@@ -38,7 +38,7 @@ Baseline coefficients (OLS, Newey-West, 2005Q1–2026Q3, 87 quarters): ρ = 0.92
 
 * Inflation target 3% (Banxico). The rate is a quarterly average of daily observations; inflation is a quarterly average of monthly annual rates.
 * Policy rate: Banxico's target rate (SIE SF61745) from Jan 21, 2008; before that, the bank funding rate as compiled by the BIS (WS_CBPOL; source: Banco de México).
-* Neutral real rate reference: Banco de México (2024), *Informe Trimestral abril–junio 2024*, Recuadro 7: 1.8%–3.6%. The ex ante real rate (6.25% minus the mean of 12-month expectations, 4.02% in Oct 2026) is 2.23%.
+* Neutral real rate reference: Banco de México (2024), *Informe Trimestral abril–junio 2024*, Recuadro 7: 1.8%–3.6%. The ex ante real rate (6.25% minus the mean of 12-month expectations, 3.91% in the Nov 2026 survey) is 2.34%.
 
 ## Limitations
 
@@ -73,7 +73,7 @@ python src/model.py        # filters, Taylor rule, robustness, peers -> output/r
 python src/carousel.py     # 8-page carousel -> output/carousel_en.pdf, output/slides/
 ```
 
-No API token is needed: Banxico series come from the SIE public CSV export. If `BANXICO_TOKEN` is set in the environment (`.env`), `fetch_data.py` uses the SIE REST API instead; the token is never printed or written to disk. The carousel reuses the repository's typesetting engine and brand tokens (`src/magazine.py`, `src/brand.py`, `assets/fonts`).
+No API token is needed: Banxico series come from the SIE public CSV export and GDP from INEGI's published table. If `BANXICO_TOKEN` and `INEGI_TOKEN` are set in the environment (`.env`), `fetch_data.py` uses the SIE REST API and INEGI's BIE API (indicator 736181) instead; both routes return identical figures. Tokens are never printed or written to disk. The carousel reuses the repository's typesetting engine and brand tokens (`src/magazine.py`, `src/brand.py`, `assets/fonts`).
 
 ## Files
 

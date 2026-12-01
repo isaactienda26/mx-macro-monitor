@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27",
+  "generated": "2026-12-01",
   "gdp_last_quarter": "2026Q3",
   "gap_latest": {
     "hp": 0.4082,
@@ -18,7 +18,7 @@
   "inflation_q_latest": {
     "headline": 3.28,
     "core": 3.86,
-    "expectations": 4.21
+    "expectations": 3.97
   },
   "inflation_month_latest": {
     "headline": [
@@ -30,16 +30,16 @@
       3.8
     ],
     "expectations_median": [
-      "2026-10-01",
-      4.04
+      "2026-11-01",
+      3.9
     ],
     "expectations_mean": [
-      "2026-10-01",
-      4.02
+      "2026-11-01",
+      3.91
     ]
   },
   "target_rate_today": [
-    "2026-11-27",
+    "2026-12-01",
     6.25
   ],
   "neutral_real_banxico": [
