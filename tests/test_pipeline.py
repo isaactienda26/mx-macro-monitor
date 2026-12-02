@@ -105,3 +105,39 @@ def test_publication_calendar():
     assert not calendario.is_publication_day(date(2026, 11, 30))
     assert calendario.edition_number(date(2026, 12, 1)) == 2 and calendario.is_publication_day(date(2026, 12, 1))
     assert not calendario.is_publication_day(date(2026, 12, 8))
+
+
+def test_one_expectation_statistic_per_issue():
+    import valueadd
+    from analytics import build_snapshot
+    from config import EXP_BASIS
+    from sources import fetch_all
+    d, _ = fetch_all(offline=True)
+    if "exp_12m" not in d:
+        return
+    s = build_snapshot(d, date(2026, 12, 1))
+    e, p = s["expectations"], s["policy"]
+    key = "exp_12m_mean" if EXP_BASIS == "mean" else "exp_12m"
+    assert p["real_basis"] == ("mean" if key == "exp_12m_mean" else "median")
+    assert abs(p["real_ex_ante"] - (p["rate"] - e[key])) < 0.011
+    th = {r["key"]: r for r in valueadd.thermometer(s)}
+    assert th["expectations"]["value"] == e[key]
+
+
+def test_fortnight_only_when_newer():
+    from analytics import fortnight_block
+    assert fortnight_block(date(2026, 11, 23), "2026-10") is None      # not yet published
+    q = fortnight_block(date(2026, 12, 1), "2026-10")
+    if q:
+        assert q["period"] == "2026-11" and q["half"] == 1
+    assert fortnight_block(date(2026, 12, 10), "2026-11") is None      # monthly print supersedes it
+
+
+def test_peers_label_laggards():
+    import valueadd
+    from sources import fetch_peers
+    b, _ = fetch_peers(offline=True)
+    pr = valueadd.peers(b, 6.25)
+    if not pr:
+        return
+    assert all(r["cpi_month"] == pr["cpi_month"] or pr["lagging"].get(r["c"]) == r["cpi_month"] for r in pr["rows"])

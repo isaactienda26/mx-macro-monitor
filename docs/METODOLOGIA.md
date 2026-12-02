@@ -18,8 +18,8 @@ mecánica: no incluye coberturas, comisiones ni el tipo de cambio pactado de cad
 
 | Señal | Fuente | Estable | Vigilancia | Tensión |
 |---|---|---|---|---|
-| Inflación general, subyacente y expectativas a 12 meses (media) | INEGI, Banxico | a ±0.5 pp de la meta de 3% | dentro de 2%–4% | fuera de 2%–4% |
-| Tasa real ex ante (tasa objetivo − expectativa media a 12 meses) | Banxico | dentro de 1.8%–3.6% | hasta 0.5 pp fuera | más de 0.5 pp fuera |
+| Inflación general y subyacente (quincena más reciente si es posterior al dato mensual) y expectativas a 12 meses (media) | INEGI, Banxico | a ±0.5 pp de la meta de 3% | dentro de 2%–4% | fuera de 2%–4% |
+| Tasa real ex ante (tasa objetivo − expectativa media a 12 meses; `EXP_BASIS` en `src/config.py`) | Banxico | dentro de 1.8%–3.6% | hasta 0.5 pp fuera | más de 0.5 pp fuera |
 | Tipo de cambio, cambio semanal | Banxico | z < 1.5 | 1.5 ≤ z < 2 | z ≥ 2 |
 | Actividad (IGAE), cambio mensual | INEGI | z < 1.5 | 1.5 ≤ z < 2 | z ≥ 2 |
 
@@ -29,7 +29,8 @@ Vigilancia = 1, Tensión = 2. Es un resumen descriptivo, no un modelo de probabi
 
 ## 4. México frente a sus pares
 
-Tasa real ex post = tasa de política vigente − inflación anual del último mes disponible para todos los países.
+Tasa real ex post = tasa de política vigente − inflación anual del último mes disponible de cada país, siempre que no
+tenga más de un mes de rezago frente al más reciente; el país rezagado se señala en la fuente de la lámina (cambio del 1-dic-2026).
 Tasas: BIS, Central bank policy rates (diaria); para México, Banxico (SF61745). Inflación: BIS, Consumer prices
 (serie 771, variación anual). Muestra: Brasil, Chile, Colombia, México, Perú y Estados Unidos.
 

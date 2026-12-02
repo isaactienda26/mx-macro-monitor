@@ -39,7 +39,7 @@ import magazine
 import valueadd
 import narrative
 from config import AUTHOR, CRITICAL, DATA_DIR, OUTPUT_DIR, REPO_URL, SERIES
-from narrative import SIGNAL_LABEL, day_year, month, n, signed
+from narrative import SIGNAL_LABEL, day, day_year, month, n, signed
 from sources import fetch_all, fetch_peers
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s", datefmt="%H:%M:%S")
@@ -57,13 +57,13 @@ def bulletin_md(s: dict, t: dict, lang: str, warnings: list) -> str:
     rows = [
         ("Inflación general (% anual)" if es else "Headline inflation (% y/y)", n(i["yoy"]), f"{signed(i['delta_pp'])} pp", month(i["period"], lang), sig(i["signal"])),
         ("Inflación subyacente (% anual)" if es else "Core inflation (% y/y)", n(i.get("core")), f"{signed(i.get('core_delta_pp'))} pp", month(i["period"], lang), "—"),
-        ("Expectativa de inflación 12m (mediana)" if es else "12m inflation expectation (median)", n(e.get("exp_12m")),
+        ("Expectativa de inflación 12m (media)" if es else "12m inflation expectation (mean)", n(e.get("exp_12m")),
          f"{signed((e.get('exp_12m') or 0) - (e.get('exp_12m_prev') or 0))} pp", month(e["period"], lang) if e else "N/D", "—"),
         ("Tasa objetivo Banxico (%)" if es else "Banxico policy rate (%)", n(p["rate"]), f"{signed(p['chg_12m_bp'],0)} {'pb' if es else 'bp'} 12m", day_year(p["date"], lang), "—"),
         ("Tasa real ex ante (%)" if es else "Ex-ante real rate (%)", n(p.get("real_ex_ante")), "—", month(e["period"], lang) if e else "N/D", "—"),
         ("Diferencial Banxico–Fed (pb)" if es else "Banxico–Fed spread (bp)", n(p.get("spread_bp"), 0),
          f"{signed((p.get('spread_bp') or 0) - (p.get('spread_12m_ago_bp') or 0), 0)} 12m", day_year(p["date"], lang), "—"),
-        ("Tipo de cambio FIX (MXN/USD)" if es else "USD/MXN FIX", n(f["value"], 4), f"{signed(f['chg_1w_pct'])}% {'sem.' if es else 'w/w'}", day_year(f["date"], lang), sig(f["signal"])),
+        ("Tipo de cambio FIX (MXN/USD)" if es else "USD/MXN FIX", n(f["value"], 4), (f"{signed(f['chg_1w_pct'])}% {'desde' if es else 'since'} {day(f['base_date'], lang, weekday=False)}" if f.get("base") == "prev_issue" else f"{signed(f['chg_1w_pct'])}% {'sem.' if es else 'w/w'}"), day_year(f["date"], lang), sig(f["signal"])),
     ]
     if a:
         rows.append(("IGAE a.e. (% mensual)" if es else "IGAE s.a. (% m/m)", signed(a["mom"], 1), f"{signed(a['yoy'],1)}% {'anual' if es else 'y/y'}", month(a["period"], lang), sig(a["signal"])))
@@ -84,11 +84,11 @@ def bulletin_md(s: dict, t: dict, lang: str, warnings: list) -> str:
     lines += [f"- **{r['day']}** {r['time']} · {r['what']} ({r['src']})" + (f" — {r['prev']}" if r["prev"] else "") for r in tl["agenda"]]
     lines += ["", "---",
               ("*Metodología: IGAE desestacionalizado (INEGI 737219). Inflación anual SP30578 y subyacente SP74662; expectativa "
-               "a 12 meses SR14195 (mediana); tasa objetivo SF61745; FIX SF43718; Fed DFEDTARU. Tasa real ex ante = tasa objetivo − "
+               "a 12 meses SR14194 (media; mediana SR14195); tasa objetivo SF61745; FIX SF43718; Fed DFEDTARU. Tasa real ex ante = tasa objetivo − "
                "expectativa a 12 meses. Señal: puntaje z del último cambio frente a los 60 meses previos (FIX: 260 semanas), "
                "excluyendo el propio dato; inusual ≥ 1.5σ, atípico ≥ 2σ.*" if es else
                "*Methodology: seasonally adjusted IGAE (INEGI 737219). Annual inflation SP30578, core SP74662; 12-month expectation "
-               "SR14195 (median); policy rate SF61745; FIX SF43718; Fed DFEDTARU. Ex-ante real rate = policy rate − 12-month "
+               "SR14194 (mean; median SR14195); policy rate SF61745; FIX SF43718; Fed DFEDTARU. Ex-ante real rate = policy rate − 12-month "
                "expectation. Signal: z-score of the latest change vs. the prior 60 months (FIX: 260 weeks), excluding the latest "
                "point; unusual ≥ 1.5σ, atypical ≥ 2σ.*")]
     if warnings:
@@ -171,6 +171,7 @@ def main() -> int:
 
     snap = analytics.build_snapshot(data, run_date)
     hist_path = DATA_DIR / "history.csv"
+    prev = None
     if hist_path.exists():
         h = pd.read_csv(hist_path)
         h = h[h["run_date"] < run_date.isoformat()]
@@ -188,6 +189,8 @@ def main() -> int:
     va = valueadd.build(snap, data, peers)
     if snap["fx"].get("base") == "prev_issue":
         va["dollar"] = None  # Fed H.10 window would overlap the previous issue
+    if prev is not None:
+        va["thermo_prev"] = valueadd.thermometer_from_history(prev, snap["policy"]["neutral_range"])
     magazine.LEAD = calendario.cover_override(magazine.edition_number(run_date))
     if magazine.LEAD:
         for lang in ("es", "en"):

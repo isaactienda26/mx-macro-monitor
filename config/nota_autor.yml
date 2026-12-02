@@ -6,20 +6,23 @@
 # estado: borrador | final   (borrador = propuesta por revisar)
 # Estilo: el del Comentario Económico Semanal. Oraciones de unas 21 palabras, verbos literales,
 # sin dos puntos, punto y coma ni guiones, sin jerga de mercado.
-# BORRADOR redactado por Claude el 1-dic-2026 para que Isaac lo revise o reescriba.
+# Redactada por Claude y pulida por editor-jefe el 1-dic-2026; aprobada por Isaac el 1-dic-2026. Cifras verificadas: INEGI 701/26 (INPC 1a qna. nov) y 738/26 (ENOE oct).
+# Cambio frente al primer borrador: ya no atribuye el alza anual al fin del subsidio eléctrico (ese
+# subsidio termina cada noviembre; el boletín explica la variación quincenal, no la anual) ni sugiere
+# que Banxico decide por el empleo (su mandato es de precios; la holgura cuenta vía subyacente).
 semana: 2026-W49
-estado: borrador
+estado: final
 cita_es: >
-  La inflación subió por la luz y el jitomate. La decisión de diciembre dependerá más del empleo.
+  La luz y el jitomate subieron la inflación. La subyacente y las expectativas van en sentido contrario.
 cita_en: >
-  Electricity and tomatoes lifted inflation. Jobs, not power bills, should drive Banxico's December call.
+  Electricity and tomatoes lifted inflation. Core and expectations point the other way.
 es: >
-  La inflación general subió a 3.96% en la primera quincena de noviembre por el fin del subsidio
-  eléctrico y el precio del jitomate. La subyacente bajó 0.10% en la quincena y los analistas
-  redujeron su expectativa a 12 meses a 3.90%. Con el desempleo en 3.0% y 185 mil personas ocupadas
-  menos que hace un año, la decisión del 17 de diciembre dependerá más del empleo que de la electricidad.
+  El alza de la quincena se concentra en dos productos no subyacentes y la subyacente va a la baja.
+  El mercado laboral pierde fuerza. El desempleo subió a 3.0% en octubre desde 2.6% un año antes y hay
+  185 mil personas ocupadas menos. Con la subyacente y las expectativas a la baja, Banxico tiene margen
+  para tratar el alza de noviembre como temporal en su decisión del 17 de diciembre.
 en: >
-  Headline inflation rose to 3.96% in early November, driven by the end of a summer electricity
-  subsidy and by tomato prices. Core prices fell 0.10% in the fortnight, and analysts trimmed their
-  12-month expectation to 3.90%. With unemployment at 3.0% and 185,000 fewer people employed than a
-  year ago, Banxico's December 17 call looks more about jobs than power bills.
+  The fortnightly jump is concentrated in two non-core items, and core is easing. The labor market is
+  losing steam. Unemployment rose to 3.0% in October from 2.6% a year earlier, and 185,000 fewer people
+  were employed. With core and expectations lower, Banxico has room to treat the November spike as
+  temporary at its December 17 decision.

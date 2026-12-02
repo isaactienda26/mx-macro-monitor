@@ -41,6 +41,16 @@ INFLATION_BAND = (2.0, 4.0)
 # "Actualización de la estimación de la tasa neutral en México". Update if Banxico revises it.
 NEUTRAL_REAL_RANGE = (1.8, 3.6)
 
+# Which statistic of Banxico's 12-month inflation expectations the issue uses everywhere
+# (cover, thermometer and ex-ante real rate): "median" (SR14195) or "mean" (SR14194).
+# One measure per issue, so no two figures for the same variable appear side by side.
+# Changed from "mean" to "median" on 2026-12-01 (No. 2); pending Isaac's approval.
+EXP_BASIS = os.getenv("EXP_BASIS", "mean")  # mean = definition used since No. 1 (README)
+BASIS_WORD = {"es": "media" if EXP_BASIS == "mean" else "mediana", "en": "mean" if EXP_BASIS == "mean" else "median"}
+
+# Fortnightly CPI (INEGI) captured by hand from the official bulletin; the APIs are monthly only.
+FORTNIGHT_FILE = ROOT / "config" / "inflacion_quincenal.yml"
+
 # --- Series catalog ---------------------------------------------------------
 # key -> (source, series id, human description)
 SERIES = {
@@ -53,7 +63,7 @@ SERIES = {
     "policy_rate": ("banxico", "SF61745", "Tasa objetivo Banxico (%)"),
     "fix": ("banxico", "SF43718", "Tipo de cambio FIX (MXN por USD)"),
     "exp_12m": ("banxico", "SR14195", "Expectativa de inflación general 12 meses, mediana (%)"),
-    # Banxico computes the ex-ante real rate with the MEAN of 12-month expectations
+    # mean of 12-month expectations (used only if EXP_BASIS = "mean")
     "exp_12m_mean": ("banxico", "SR14194", "Expectativa de inflación general 12 meses, media (%)"),
     "exp_core_12m": ("banxico", "SR14202", "Expectativa de inflación subyacente 12 meses, mediana (%)"),
     # INEGI BIE (737219 = desestacionalizada; 737121 = cifras originales)

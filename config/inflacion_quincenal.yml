@@ -1,0 +1,16 @@
+# Inflación quincenal (INPC), capturada a mano del boletín oficial de INEGI: las API del pipeline
+# solo traen la serie mensual. El termómetro y el post la usan solo si es posterior al último dato
+# mensual y ya se publicó en la fecha de la corrida. Actualízala cada quincena o déjala vencer.
+# Verificado el 2026-12-01 contra el boletín (editor-jefe).
+periodo: 2026-11-1          # año-mes-quincena (1 = primera, 2 = segunda)
+publicado: 2026-11-24
+fuente: "INEGI, Boletín 701/26"
+url: https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_1q2026_11.pdf
+general_anual: 3.96
+general_quincenal: 0.54
+subyacente_anual: 3.68
+subyacente_quincenal: -0.10
+no_subyacente_anual: 4.90
+# Principales incidencias al alza (Cuadro 2 del boletín: electricidad 0.283 pp, jitomate 0.199 pp): se citan en el post.
+alza_es: "la electricidad (+20.74%, incidencia de 0.28 pp; fin del subsidio de temporada cálida en 11 ciudades) y el jitomate (+28.95%, 0.20 pp)"
+alza_en: "electricity (+20.74%, 0.28 pp contribution; warm-season tariff subsidies ended in 11 cities) and tomatoes (+28.95%, 0.20 pp)"

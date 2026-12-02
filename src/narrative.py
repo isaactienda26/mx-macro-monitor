@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Dict, List, Optional
 
-from config import AUTHOR, REPO_URL
+from config import AUTHOR, BASIS_WORD, REPO_URL
 
 MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 MES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
@@ -97,8 +97,13 @@ def inflation_text(s: dict, lang: str) -> dict:
                    "La general supera a la subyacente: la presión proviene sobre todo de componentes volátiles (no subyacente)." if gap < -0.15
                    else "General y subyacente se ubican en niveles similares.")
             bullets.append(f"Subyacente: {n(i['core'])}% ({signed(i['core_delta_pp'])} pp). {src}")
+        q = i.get("q")
+        if q:
+            bullets.append(f"{'Primera' if q['half'] == 1 else 'Segunda'} quincena de {month_only(q['period'], lang)} ({q['source']}): "
+                           f"general {n(q['yoy'])}% anual, subyacente {n(q['core'])}%"
+                           + (f", no subyacente {n(q['noncore'])}%" if q.get("noncore") is not None else "") + ".")
         if e.get("exp_12m") is not None:
-            bullets.append(f"Expectativa a 12 meses (mediana, encuesta Banxico de {month(e['period'], lang)}): "
+            bullets.append(f"Expectativa a 12 meses ({BASIS_WORD['es']}, encuesta Banxico de {month(e['period'], lang)}): "
                            f"{n(e['exp_12m'])}%, {direction(e['exp_12m'] - e['exp_12m_prev'], lang, 'al alza', 'a la baja', 'sin cambio')} "
                            f"frente a {n(e['exp_12m_prev'])}% del mes previo.")
         why = ("Por qué importa: la subyacente es la medida que Banxico vigila para calibrar su tasa; "
@@ -112,15 +117,20 @@ def inflation_text(s: dict, lang: str) -> dict:
         band = (f"inside Banxico's {n(lo,0)}%–{n(hi,0)}% band, {n(abs(i['yoy']-i['target']))} pp "
                 f"{'above' if i['yoy'] > i['target'] else 'below'} the {n(i['target'],0)}% target"
                 if inside else f"outside Banxico's {n(lo,0)}%–{n(hi,0)}% band")
-        bullets = [f"Headline: {n(i['yoy'])}% YoY in {m} ({signed(i['delta_pp'])} pp m/m), {band}."]
+        bullets = [f"Headline: {n(i['yoy'])}% y/y in {m} ({signed(i['delta_pp'])} pp vs. the previous month), {band}."]
         if i.get("core") is not None:
             gap = i["core"] - i["yoy"]
             src = ("Core runs above headline: pressure comes mainly from persistent items." if gap > 0.15 else
                    "Headline runs above core: pressure comes mainly from volatile (non-core) items." if gap < -0.15
                    else "Headline and core are running at similar levels.")
             bullets.append(f"Core: {n(i['core'])}% ({signed(i['core_delta_pp'])} pp). {src}")
+        q = i.get("q")
+        if q:
+            bullets.append(f"{'First' if q['half'] == 1 else 'Second'} half of {month_only(q['period'], lang)} ({q['source']}): "
+                           f"headline {n(q['yoy'])}% y/y, core {n(q['core'])}%"
+                           + (f", non-core {n(q['noncore'])}%" if q.get("noncore") is not None else "") + ".")
         if e.get("exp_12m") is not None:
-            bullets.append(f"12-month expectation (median, Banxico survey, {month(e['period'], lang)}): {n(e['exp_12m'])}%, "
+            bullets.append(f"12-month expectation ({BASIS_WORD['en']}, Banxico survey, {month(e['period'], lang)}): {n(e['exp_12m'])}%, "
                            f"vs. {n(e['exp_12m_prev'])}% the previous month.")
         why = ("Why it matters: core inflation is the gauge Banxico watches to set rates; "
                "its distance from target defines the room for further cuts.")
@@ -164,10 +174,11 @@ def fx_text(s: dict, lang: str) -> dict:
     w = f["chg_1w_pct"]
     if lang == "es":
         verb = direction(w, lang, "se deprecia", "se aprecia", "se mantiene estable", tol=0.25)
-        title = f"El peso {verb} {n(abs(w))}% en la semana" if "estable" not in verb else "El peso se mantiene estable en la semana"
+        wk = f"desde el {day(f['base_date'], lang, weekday=False)}" if f.get("base") == "prev_issue" else "en la semana"
+        title = f"El peso {verb} {n(abs(w))}% {wk}" if "estable" not in verb else f"El peso se mantiene estable {wk}"
         if f["signal"] in ("unusual", "atypical") and f.get("largest_since"):
             title += f", su mayor movimiento semanal desde {month(f['largest_since'][:7], lang, long=True)}"
-        bullets = [f"FIX en {n(f['value'],4)} pesos por dólar ({day_year(f['date'], lang)}): {signed(w)}% semanal, "
+        bullets = [f"FIX en {n(f['value'],4)} pesos por dólar ({day_year(f['date'], lang)}): {signed(w)}% {wk if f.get('base') == 'prev_issue' else 'semanal'}, "
                    f"{signed(f['chg_1m_pct'])}% mensual y {signed(f['chg_12m_pct'])}% anual. Un alza del FIX equivale a depreciación del peso."]
         if f["signal"] in ("unusual", "atypical"):
             since = (f"; es el mayor movimiento semanal en esa dirección desde la semana del {day_year(f['largest_since'], lang)}"
@@ -182,10 +193,11 @@ def fx_text(s: dict, lang: str) -> dict:
         why = "Por qué importa: el tipo de cambio se transmite a los precios de bienes importados y a los costos de empresas con insumos en dólares."
     else:
         verb = direction(w, lang, "weakens", "strengthens", "is stable", tol=0.25)
-        title = f"The peso {verb} {n(abs(w))}% on the week" if verb != "is stable" else "The peso is stable on the week"
+        wk = f"since {day(f['base_date'], lang, weekday=False)}" if f.get("base") == "prev_issue" else "on the week"
+        title = f"The peso {verb} {n(abs(w))}% {wk}" if verb != "is stable" else f"The peso is stable {wk}"
         if f["signal"] in ("unusual", "atypical") and f.get("largest_since"):
             title += f", its largest weekly move since {month(f['largest_since'][:7], lang, long=True)}"
-        bullets = [f"FIX at {n(f['value'],4)} MXN per USD ({day_year(f['date'], lang)}): {signed(w)}% w/w, "
+        bullets = [f"FIX at {n(f['value'],4)} MXN per USD ({day_year(f['date'], lang)}): {signed(w)}% {wk if f.get('base') == 'prev_issue' else 'w/w'}, "
                    f"{signed(f['chg_1m_pct'])}% m/m, {signed(f['chg_12m_pct'])}% y/y. A higher FIX means a weaker peso."]
         if f["signal"] in ("unusual", "atypical"):
             since = (f"; the largest weekly move in that direction since the week of {day_year(f['largest_since'], lang)}"
@@ -288,8 +300,8 @@ def previous_value(key: str, s: dict, lang: str) -> str:
         "banxico": (f"tasa actual: {n(p['rate'])}%" if lang == "es" else f"current rate: {n(p['rate'])}%"),
         "fomc": (f"rango actual: {n(p.get('fed_lower'))}%–{n(p.get('fed_upper'))}%" if lang == "es"
                  else f"current range: {n(p.get('fed_lower'))}%–{n(p.get('fed_upper'))}%"),
-        "encuesta": ((f"expectativa 12m previa: {n(e.get('exp_12m_mean') or e.get('exp_12m'))}% (media)" if lang == "es"
-                      else f"prior 12m expectation: {n(e.get('exp_12m_mean') or e.get('exp_12m'))}% (mean)") if e else ""),
+        "encuesta": ((f"expectativa 12m previa: {n(e.get('exp_12m'))}% ({BASIS_WORD['es']})" if lang == "es"
+                      else f"prior 12m expectation: {n(e.get('exp_12m'))}% ({BASIS_WORD['en']})") if e else ""),
     }
     return m.get(key, "")
 
@@ -297,7 +309,7 @@ def previous_value(key: str, s: dict, lang: str) -> str:
 def agenda_lines(s: dict, agenda: dict, lang: str, which: str = "upcoming") -> List[dict]:
     rows = []
     for ev in agenda[which]:
-        rows.append({"day": day(ev["date"], lang), "time": ev.get("time") or "", "src": ev["src"],
+        rows.append({"day": day(ev["date"], lang), "time": ev.get("time") or "", "src": ev["src"], "key": ev["key"],
                      "what": ev[lang], "prev": previous_value(ev["key"], s, lang) if which == "upcoming" else ""})
     return rows
 

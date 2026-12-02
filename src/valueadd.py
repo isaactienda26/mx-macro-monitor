@@ -18,7 +18,7 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from config import INFLATION_BAND, INFLATION_TARGET
+from config import EXP_BASIS, INFLATION_BAND, INFLATION_TARGET
 
 STATES = ("estable", "vigilancia", "tension")
 PEER_NAMES = {
@@ -71,11 +71,14 @@ def thermometer(s: dict) -> List[dict]:
     i, e, p, f, a = s["inflation"], s["expectations"] or {}, s["policy"], s["fx"], s["activity"] or {}
     lo, hi = p["neutral_range"]
     r = p["real_ex_ante"]
+    q = i.get("q")  # newer fortnightly CPI, when available
+    hl, core = (q["yoy"], q["core"]) if q else (i["yoy"], i["core"])
+    ex = e.get("exp_12m_mean") if EXP_BASIS == "mean" and e.get("exp_12m_mean") is not None else e.get("exp_12m")
     rows = [
-        {"key": "inflation", "value": i["yoy"], "unit": "%", "state": _band_state(i["yoy"]), "rule": "band"},
-        {"key": "core", "value": i["core"], "unit": "%", "state": _band_state(i["core"]), "rule": "band"},
-        {"key": "expectations", "value": e.get("exp_12m_mean"), "unit": "%",
-         "state": _band_state(e["exp_12m_mean"]) if e.get("exp_12m_mean") is not None else "na", "rule": "band"},
+        {"key": "inflation", "value": hl, "unit": "%", "state": _band_state(hl), "rule": "band"},
+        {"key": "core", "value": core, "unit": "%", "state": _band_state(core), "rule": "band"},
+        {"key": "expectations", "value": ex, "unit": "%",
+         "state": _band_state(ex) if ex is not None else "na", "rule": "band"},
         {"key": "real_rate", "value": r, "unit": "%",
          "state": "estable" if lo <= r <= hi else "vigilancia" if lo - 0.5 <= r <= hi + 0.5 else "tension",
          "rule": "neutral"},
@@ -85,6 +88,22 @@ def thermometer(s: dict) -> List[dict]:
          "rule": "z", "z": a.get("z")},
     ]
     return rows
+
+
+def thermometer_from_history(row, neutral: List[float]) -> dict:
+    """Thermometer of a previous issue rebuilt from its data/history.csv row (to say what changed)."""
+    lo, hi = neutral
+    r = float(row["real_ex_ante"])
+    st = {"expectations": _band_state(float(row["exp_12m"])), "inflation": _band_state(float(row["inflation_yoy"])),
+          "core": _band_state(float(row["core_yoy"])),
+          "real_rate": "estable" if lo <= r <= hi else "vigilancia" if lo - 0.5 <= r <= hi + 0.5 else "tension",
+          "fx": _signal_state(str(row["fix_signal"])), "activity": _signal_state(str(row["igae_signal"]))}
+    red = [k for k, v in st.items() if v == "tension"]
+    es = {"inflation": "inflación", "core": "subyacente", "expectations": "expectativas", "real_rate": "tasa real",
+          "fx": "peso", "activity": "actividad"}
+    en = {"inflation": "inflation", "core": "core", "expectations": "expectations", "real_rate": "real rate",
+          "fx": "the peso", "activity": "activity"}
+    return {"tension": len(red), "red_es": [es[k] for k in red], "red_en": [en[k] for k in red], "run_date": str(row["run_date"])}
 
 
 def thermometer_score(rows: List[dict]) -> dict:
@@ -100,20 +119,30 @@ def peers(bis: Dict[str, pd.DataFrame], mx_rate: Optional[float]) -> Optional[di
     if not bis or "policy" not in bis or "cpi" not in bis:
         return None
     pol = bis["policy"].sort_values("TIME_PERIOD").groupby("REF_AREA").tail(1).set_index("REF_AREA")
-    cpi = bis["cpi"].copy()
-    common = cpi.groupby("REF_AREA")["TIME_PERIOD"].max().min()  # latest month available for every country
-    cpi = cpi[cpi["TIME_PERIOD"] == common].set_index("REF_AREA")["OBS_VALUE"]
+    cpi_all = bis["cpi"].sort_values("TIME_PERIOD")
+    # each country's latest month, as long as it is at most one month behind the newest one; laggards are labelled
+    newest = cpi_all["TIME_PERIOD"].max()
+    floor = (pd.Period(newest, "M") - 1).strftime("%Y-%m")
+    last = cpi_all[cpi_all["TIME_PERIOD"] >= floor].groupby("REF_AREA").tail(1).set_index("REF_AREA")
     rows = []
     for c in ["MX", "BR", "CL", "CO", "PE", "US"]:
-        if c not in pol.index or c not in cpi.index:
+        if c not in pol.index or c not in last.index:
             continue
         rate = mx_rate if (c == "MX" and mx_rate is not None) else float(pol.loc[c, "OBS_VALUE"])
-        rows.append({"c": c, "rate": round(rate, 2), "cpi": round(float(cpi[c]), 2),
-                     "real": round(rate - float(cpi[c]), 2), "rate_date": str(pol.loc[c, "TIME_PERIOD"])})
+        cpi = float(last.loc[c, "OBS_VALUE"])
+        rows.append({"c": c, "rate": round(rate, 2), "cpi": round(cpi, 2), "cpi_month": str(last.loc[c, "TIME_PERIOD"]),
+                     "real": round(rate - cpi, 2), "rate_date": str(pol.loc[c, "TIME_PERIOD"])})
     rows.sort(key=lambda r: -r["real"])
     mx = next((r for r in rows if r["c"] == "MX"), None)
-    return {"rows": rows, "cpi_month": common, "rate_date": max(r["rate_date"] for r in rows) if rows else None,
-            "mx_rank": (rows.index(mx) + 1) if mx else None, "n": len(rows)}
+    out = {"rows": rows, "cpi_month": newest, "lagging": {r["c"]: r["cpi_month"] for r in rows if r["cpi_month"] != newest},
+           "rate_date": max(r["rate_date"] for r in rows) if rows else None,
+           "mx_rank": (rows.index(mx) + 1) if mx else None, "n": len(rows)}
+    # Mexico one month earlier, so the page can say what changed
+    mx_prev = cpi_all[(cpi_all["REF_AREA"] == "MX") & (cpi_all["TIME_PERIOD"] < (mx or {}).get("cpi_month", ""))]
+    if mx and len(mx_prev):
+        out["mx_prev"] = {"cpi_month": str(mx_prev["TIME_PERIOD"].iloc[-1]),
+                          "real": round(mx["rate"] - float(mx_prev["OBS_VALUE"].iloc[-1]), 2)}
+    return out
 
 
 # --- 5. peso or dollar? ------------------------------------------------------------------------

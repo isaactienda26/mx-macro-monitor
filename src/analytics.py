@@ -11,8 +11,8 @@ from typing import Dict, Optional
 import numpy as np
 import pandas as pd
 
-from config import (INFLATION_BAND, INFLATION_TARGET, NEUTRAL_REAL_RANGE, Z_ATYPICAL, Z_UNUSUAL,
-                    ZSCORE_WINDOW_MONTHS, ZSCORE_WINDOW_WEEKS)
+from config import (EXP_BASIS, FORTNIGHT_FILE, INFLATION_BAND, INFLATION_TARGET, NEUTRAL_REAL_RANGE, Z_ATYPICAL,
+                    Z_UNUSUAL, ZSCORE_WINDOW_MONTHS, ZSCORE_WINDOW_WEEKS)
 
 
 # --- helpers -----------------------------------------------------------------
@@ -102,6 +102,11 @@ def expectations_block(d: Dict[str, pd.Series]) -> Optional[dict]:
     em = d.get("exp_12m_mean")
     if em is not None and len(em):
         out["exp_12m_mean"] = _r(em.iloc[-1])
+        if EXP_BASIS == "mean" and len(em) > 1:
+            # headline fields follow the documented basis (mean); the median is kept for reference
+            out.update(exp_12m_median=out["exp_12m"], exp_12m=_r(em.iloc[-1]), exp_12m_prev=_r(em.iloc[-2]),
+                       chart=_series_payload(em, 37))
+    out["basis"] = EXP_BASIS
     return out
 
 
@@ -119,10 +124,10 @@ def policy_block(d: Dict[str, pd.Series], exp: Optional[dict], infl: dict) -> di
         "chg_12m_bp": _r((r.iloc[-1] - r12) * 100, 0) if r12 is not None else None,
         "real_ex_post": _r(r.iloc[-1] - infl["yoy"]),
     }
-    # Banxico's definition: policy rate minus the MEAN of 12-month expectations (median as fallback)
-    e_key = "exp_12m_mean" if d.get("exp_12m_mean") is not None else "exp_12m"
+    # ex-ante real rate = policy rate minus the 12-month expectation, same statistic as the rest of the issue
+    e_key = "exp_12m_mean" if (EXP_BASIS == "mean" and d.get("exp_12m_mean") is not None) else "exp_12m"
     if exp:
-        out["real_ex_ante"] = _r(r.iloc[-1] - (exp.get("exp_12m_mean") or exp["exp_12m"]))
+        out["real_ex_ante"] = _r(r.iloc[-1] - (exp.get(e_key) or exp["exp_12m"]))
         out["real_basis"] = "mean" if e_key == "exp_12m_mean" else "median"
         lo, hi = NEUTRAL_REAL_RANGE
         out["neutral_range"] = [lo, hi]
@@ -214,8 +219,32 @@ def rebase_fx(fx: dict, d: Dict[str, pd.Series], base_date: str, base_value: flo
             "largest_since": None, "base": "prev_issue", "base_date": base_date}
 
 
+def fortnight_block(run_date: date, monthly_period: str) -> Optional[dict]:
+    """First- or second-half CPI from config/inflacion_quincenal.yml (copied from INEGI's bulletin).
+    Used only when it is newer than the latest monthly print and already published on the run date."""
+    import yaml
+    if not FORTNIGHT_FILE.exists():
+        return None
+    q = yaml.safe_load(FORTNIGHT_FILE.read_text(encoding="utf-8")) or {}
+    if not q.get("periodo") or q.get("general_anual") is None:
+        return None
+    pub = q.get("publicado")
+    pub = pub if isinstance(pub, date) else date.fromisoformat(str(pub))
+    per = str(q["periodo"])  # YYYY-MM-Q (Q = 1 or 2)
+    if pub > run_date or per[:7] <= monthly_period:
+        return None
+    return {"period": per[:7], "half": int(per[-1]), "yoy": float(q["general_anual"]),
+            "core": float(q["subyacente_anual"]), "noncore": q.get("no_subyacente_anual"),
+            "chg": q.get("general_quincenal"), "core_chg": q.get("subyacente_quincenal"),
+            "published": pub.isoformat(), "source": q.get("fuente", "INEGI"), "url": q.get("url"),
+            "drivers_es": q.get("alza_es"), "drivers_en": q.get("alza_en")}
+
+
 def build_snapshot(d: Dict[str, pd.Series], run_date: date) -> dict:
     infl = inflation_block(d)
+    q = fortnight_block(run_date, infl["period"])
+    if q:
+        infl["q"] = q
     exp = expectations_block(d)
     snap = {
         "run_date": run_date.isoformat(),
