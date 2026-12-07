@@ -1,17 +1,17 @@
-# MX Macro Monitor · Semana 49
-**Datos al** 1-dic-2026 · **Autor:** Isaac Tienda · **Fuentes:** Banxico (SIE), INEGI (BIE), Reserva Federal (FRED)
+# MX Macro Monitor · Semana 50
+**Datos al** 7-dic-2026 · **Autor:** Isaac Tienda · **Fuentes:** Banxico (SIE), INEGI (BIE), Reserva Federal (FRED)
 
-## Inflación sube, expectativas bajan
+## La inflación sube a 3.75% en octubre
 
 | Indicador | Último | Cambio | Periodo | Señal |
 | :--- | ---: | ---: | :---: | :--- |
 | Inflación general (% anual) | 3.75 | +0.30 pp | oct-2026 | Dentro de lo habitual |
 | Inflación subyacente (% anual) | 3.80 | +0.05 pp | oct-2026 | — |
 | Expectativa de inflación 12m (media) | 3.91 | −0.11 pp | nov-2026 | — |
-| Tasa objetivo Banxico (%) | 6.25 | −100 pb 12m | 1-dic-2026 | — |
+| Tasa objetivo Banxico (%) | 6.25 | −100 pb 12m | 7-dic-2026 | — |
 | Tasa real ex ante (%) | 2.34 | — | nov-2026 | — |
-| Diferencial Banxico–Fed (pb) | 225 | −100 12m | 1-dic-2026 | — |
-| Tipo de cambio FIX (MXN/USD) | 19.6533 | −0.26% desde 25-nov | 1-dic-2026 | Dentro de lo habitual |
+| Diferencial Banxico–Fed (pb) | 225 | −100 12m | 7-dic-2026 | — |
+| Tipo de cambio FIX (MXN/USD) | 19.7427 | +0.45% desde 1-dic | 4-dic-2026 | Dentro de lo habitual |
 | IGAE a.e. (% mensual) | −0.7 | +3.0% anual | sep-2026 | Inusual |
 
 ### La inflación sube a 3.75% en octubre y acumula 3 meses al alza
@@ -31,10 +31,10 @@
 
 > Por qué importa: un diferencial más estrecho reduce el rendimiento relativo de los activos en pesos, uno de los soportes del tipo de cambio.
 
-### El peso se aprecia 0.26% desde el 25-nov
+### El peso se deprecia 0.45% desde el 1-dic
 
-- FIX en 19.6533 pesos por dólar (1-dic-2026): −0.26% desde el 25-nov, +4.56% mensual y +7.54% anual. Un alza del FIX equivale a depreciación del peso.
-- Rango de 52 semanas: 16.87 (4-sep-2026) a 19.73 (30-nov-2026); el nivel actual se ubica al 97% del recorrido entre mínimo y máximo.
+- FIX en 19.7427 pesos por dólar (4-dic-2026): +0.45% desde el 1-dic, +5.98% mensual y +8.30% anual. Un alza del FIX equivale a depreciación del peso.
+- Rango de 52 semanas: 16.87 (4-sep-2026) a 19.74 (4-dic-2026); el nivel actual es el máximo del periodo.
 
 > Por qué importa: el tipo de cambio se transmite a los precios de bienes importados y a los costos de empresas con insumos en dólares.
 
@@ -48,12 +48,12 @@
 
 ### Qué sigue
 
-- **mié 2-dic** 06:00 · Venta de vehículos ligeros (noviembre) (INEGI)
-- **jue 3-dic** 06:00 · Indicadores cíclicos (septiembre) (INEGI)
-- **vie 4-dic** 06:00 · Consumo privado (septiembre) (INEGI)
-- **vie 4-dic** 06:00 · Inversión fija bruta (septiembre) (INEGI)
-- **vie 4-dic** 07:30 · Empleo de EE. UU. (noviembre) (BLS)
-- **lun 7-dic** 06:00 · Confianza del consumidor (noviembre) (INEGI)
+- **mié 9-dic** 06:00 · Inflación de noviembre (INEGI) — previo: 3.75% (oct-2026)
+- **mié 9-dic** 13:00 · Decisión de la Fed (FOMC) (Fed) — rango actual: 3.75%–4.00%
+- **vie 11-dic** 06:00 · Actividad industrial (octubre) (INEGI)
+- **mar 15-dic** 09:00 · Encuesta de expectativas (diciembre) (Banxico) — expectativa 12m previa: 3.91% (media)
+- **jue 17-dic** 13:00 · Decisión de política monetaria de Banxico (Banxico) — tasa actual: 6.25%
+- **vie 18-dic** 06:00 · Indicador Oportuno de la Actividad (noviembre) (INEGI) — IGAE previo: −0.7% m/m
 
 ---
 *Metodología: IGAE desestacionalizado (INEGI 737219). Inflación anual SP30578 y subyacente SP74662; expectativa a 12 meses SR14194 (media; mediana SR14195); tasa objetivo SF61745; FIX SF43718; Fed DFEDTARU. Tasa real ex ante = tasa objetivo − expectativa a 12 meses. Señal: puntaje z del último cambio frente a los 60 meses previos (FIX: 260 semanas), excluyendo el propio dato; inusual ≥ 1.5σ, atípico ≥ 2σ.*

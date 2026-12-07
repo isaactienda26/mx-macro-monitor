@@ -1,17 +1,17 @@
-# MX Macro Monitor · Week 49
-**Data as of** Dec 1, 2026 · **Author:** Isaac Tienda · **Sources:** Banxico (SIE), INEGI (BIE), Federal Reserve (FRED)
+# MX Macro Monitor · Week 50
+**Data as of** Dec 7, 2026 · **Author:** Isaac Tienda · **Sources:** Banxico (SIE), INEGI (BIE), Federal Reserve (FRED)
 
-## Inflation up, expectations down
+## Inflation rises to 3.75% in October
 
 | Indicator | Latest | Change | Period | Signal |
 | :--- | ---: | ---: | :---: | :--- |
 | Headline inflation (% y/y) | 3.75 | +0.30 pp | Oct-2026 | Within normal range |
 | Core inflation (% y/y) | 3.80 | +0.05 pp | Oct-2026 | — |
 | 12m inflation expectation (mean) | 3.91 | −0.11 pp | Nov-2026 | — |
-| Banxico policy rate (%) | 6.25 | −100 bp 12m | Dec 1, 2026 | — |
+| Banxico policy rate (%) | 6.25 | −100 bp 12m | Dec 7, 2026 | — |
 | Ex-ante real rate (%) | 2.34 | — | Nov-2026 | — |
-| Banxico–Fed spread (bp) | 225 | −100 12m | Dec 1, 2026 | — |
-| USD/MXN FIX | 19.6533 | −0.26% since Nov 25 | Dec 1, 2026 | Within normal range |
+| Banxico–Fed spread (bp) | 225 | −100 12m | Dec 7, 2026 | — |
+| USD/MXN FIX | 19.7427 | +0.45% since Dec 1 | Dec 4, 2026 | Within normal range |
 | IGAE s.a. (% m/m) | −0.7 | +3.0% y/y | Sep-2026 | Unusual |
 
 ### Inflation rises to 3.75% in October, 3 months up in a row
@@ -31,10 +31,10 @@
 
 > Why it matters: a narrower spread lowers the relative yield on peso assets, one of the supports of the exchange rate.
 
-### The peso strengthens 0.26% since Nov 25
+### The peso weakens 0.45% since Dec 1
 
-- FIX at 19.6533 MXN per USD (Dec 1, 2026): −0.26% since Nov 25, +4.56% m/m, +7.54% y/y. A higher FIX means a weaker peso.
-- 52-week range: 16.87 (Sep 4, 2026) to 19.73 (Nov 30, 2026); the current level sits 97% of the way from low to high.
+- FIX at 19.7427 MXN per USD (Dec 4, 2026): +0.45% since Dec 1, +5.98% m/m, +8.30% y/y. A higher FIX means a weaker peso.
+- 52-week range: 16.87 (Sep 4, 2026) to 19.74 (Dec 4, 2026); the current level is the period high.
 
 > Why it matters: the exchange rate passes through to imported-goods prices and to costs of firms with dollar inputs.
 
@@ -48,12 +48,12 @@
 
 ### What is next
 
-- **Wed Dec 2** 06:00 · Light-vehicle sales (Nov) (INEGI)
-- **Thu Dec 3** 06:00 · Cyclical indicators (Sep) (INEGI)
-- **Fri Dec 4** 06:00 · Private consumption (Sep) (INEGI)
-- **Fri Dec 4** 06:00 · Fixed investment (Sep) (INEGI)
-- **Fri Dec 4** 07:30 · US jobs report (Nov) (BLS)
-- **Mon Dec 7** 06:00 · Consumer confidence (Nov) (INEGI)
+- **Wed Dec 9** 06:00 · November CPI (INEGI) — prior: 3.75% (Oct-2026)
+- **Wed Dec 9** 13:00 · Fed (FOMC) decision (Fed) — current range: 3.75%–4.00%
+- **Fri Dec 11** 06:00 · Industrial production (Oct) (INEGI)
+- **Tue Dec 15** 09:00 · Private-sector expectations survey (Dec) (Banxico) — prior 12m expectation: 3.91% (mean)
+- **Thu Dec 17** 13:00 · Banxico monetary policy decision (Banxico) — current rate: 6.25%
+- **Fri Dec 18** 06:00 · Timely Economic Activity Indicator (Nov) (INEGI) — IGAE prior: −0.7% m/m
 
 ---
 *Methodology: seasonally adjusted IGAE (INEGI 737219). Annual inflation SP30578, core SP74662; 12-month expectation SR14194 (mean; median SR14195); policy rate SF61745; FIX SF43718; Fed DFEDTARU. Ex-ante real rate = policy rate − 12-month expectation. Signal: z-score of the latest change vs. the prior 60 months (FIX: 260 weeks), excluding the latest point; unusual ≥ 1.5σ, atypical ≥ 2σ.*
