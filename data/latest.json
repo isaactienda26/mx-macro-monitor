@@ -1,11 +1,11 @@
 {
- "run_date": "2026-12-07",
+ "run_date": "2026-12-14",
  "inflation": {
-  "period": "2026-10",
-  "yoy": 3.75,
-  "yoy_prev": 3.45,
-  "yoy_12m_ago": 3.57,
-  "mom": 0.65,
+  "period": "2026-11",
+  "yoy": 3.88,
+  "yoy_prev": 3.75,
+  "yoy_12m_ago": 3.8,
+  "mom": 0.78,
   "target": 3.0,
   "band": [
    2.0,
@@ -13,7 +13,6 @@
   ],
   "chart": {
    "dates": [
-    "2023-10-01",
     "2023-11-01",
     "2023-12-01",
     "2024-01-01",
@@ -49,10 +48,10 @@
     "2026-07-01",
     "2026-08-01",
     "2026-09-01",
-    "2026-10-01"
+    "2026-10-01",
+    "2026-11-01"
    ],
    "values": [
-    4.26,
     4.32,
     4.66,
     4.88,
@@ -88,17 +87,17 @@
     3.12,
     3.26,
     3.45,
-    3.75
+    3.75,
+    3.88
    ]
   },
-  "delta_pp": 0.3,
-  "streak": 3,
-  "core": 3.8,
-  "core_prev": 3.75,
-  "core_period": "2026-10",
+  "delta_pp": 0.13,
+  "streak": 4,
+  "core": 3.65,
+  "core_prev": 3.8,
+  "core_period": "2026-11",
   "core_chart": {
    "dates": [
-    "2023-10-01",
     "2023-11-01",
     "2023-12-01",
     "2024-01-01",
@@ -134,10 +133,10 @@
     "2026-07-01",
     "2026-08-01",
     "2026-09-01",
-    "2026-10-01"
+    "2026-10-01",
+    "2026-11-01"
    ],
    "values": [
-    5.5,
     5.3,
     5.09,
     4.76,
@@ -173,27 +172,14 @@
     3.95,
     3.88,
     3.75,
-    3.8
+    3.8,
+    3.65
    ]
   },
-  "core_delta_pp": 0.05,
-  "core_mom": 0.34,
-  "z": 0.9,
-  "signal": "normal",
-  "q": {
-   "period": "2026-11",
-   "half": 1,
-   "yoy": 3.96,
-   "core": 3.68,
-   "noncore": 4.9,
-   "chg": 0.54,
-   "core_chg": -0.1,
-   "published": "2026-11-24",
-   "source": "INEGI, Boletín 701/26",
-   "url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_1q2026_11.pdf",
-   "drivers_es": "la electricidad (+20.74%, incidencia de 0.28 pp; fin del subsidio de temporada cálida en 11 ciudades) y el jitomate (+28.95%, 0.20 pp)",
-   "drivers_en": "electricity (+20.74%, 0.28 pp contribution; warm-season tariff subsidies ended in 11 cities) and tomatoes (+28.95%, 0.20 pp)"
-  }
+  "core_delta_pp": -0.15,
+  "core_mom": 0.04,
+  "z": 0.45,
+  "signal": "normal"
  },
  "expectations": {
   "period": "2026-11",
@@ -285,12 +271,12 @@
   "basis": "mean"
  },
  "policy": {
-  "date": "2026-12-07",
+  "date": "2026-12-14",
   "rate": 6.25,
   "last_change_effective": "2026-11-06",
   "last_change_bp": -25.0,
   "chg_12m_bp": -100.0,
-  "real_ex_post": 2.5,
+  "real_ex_post": 2.37,
   "real_ex_ante": 2.34,
   "real_basis": "mean",
   "neutral_range": [
@@ -298,10 +284,10 @@
    3.6
   ],
   "stance": "neutral",
-  "fed_upper": 4.0,
-  "fed_lower": 3.75,
-  "spread_bp": 225.0,
-  "spread_12m_ago_bp": 325.0,
+  "fed_upper": 4.25,
+  "fed_lower": 4.0,
+  "spread_bp": 200.0,
+  "spread_12m_ago_bp": 350.0,
   "fed_chart": {
    "dates": [
     "2023-12-01",
@@ -379,7 +365,7 @@
     4.0,
     4.0,
     4.0,
-    4.0
+    4.25
    ]
   },
   "chart": {
@@ -500,7 +486,7 @@
     "2026-09-01",
     "2026-10-01",
     "2026-11-01",
-    "2026-12-07"
+    "2026-12-14"
    ],
    "values": [
     7.1,
@@ -545,27 +531,23 @@
   "real_ex_ante_12m_ago": 3.27
  },
  "fx": {
-  "date": "2026-12-04",
-  "value": 19.7427,
-  "value_1w_ago": 19.6533,
-  "chg_1w_pct": 0.45,
-  "chg_1m_pct": 5.98,
-  "chg_12m_pct": 8.3,
+  "date": "2026-12-11",
+  "value": 19.9222,
+  "value_1w_ago": 19.7427,
+  "chg_1w_pct": 0.91,
+  "chg_1m_pct": 7.0,
+  "chg_12m_pct": 10.35,
   "low_52w": 16.8748,
-  "high_52w": 19.7427,
+  "high_52w": 19.9222,
   "low_52w_date": "2026-09-04",
-  "high_52w_date": "2026-12-04",
+  "high_52w_date": "2026-12-11",
   "pos_52w": 100.0,
-  "z_1w": 0.34,
+  "z_1w": 0.63,
   "signal": "normal",
-  "largest_since": null,
-  "history_start": "2018-12-10",
+  "largest_since": "2026-11-27",
+  "history_start": "2018-12-17",
   "chart": {
    "dates": [
-    "2025-12-08",
-    "2025-12-09",
-    "2025-12-10",
-    "2025-12-11",
     "2025-12-15",
     "2025-12-16",
     "2025-12-17",
@@ -810,13 +792,14 @@
     "2026-12-01",
     "2026-12-02",
     "2026-12-03",
-    "2026-12-04"
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11"
    ],
    "values": [
-    18.2367,
-    18.194,
-    18.2085,
-    18.0543,
     17.9925,
     17.9525,
     18.02,
@@ -1061,11 +1044,14 @@
     19.6533,
     19.6127,
     19.6772,
-    19.7427
+    19.7427,
+    19.8195,
+    19.9158,
+    19.759,
+    19.8703,
+    19.9222
    ]
-  },
-  "base": "prev_issue",
-  "base_date": "2026-12-01"
+  }
  },
  "activity": {
   "period": "2026-09",
@@ -1238,33 +1224,33 @@
    ]
   }
  },
- "edition": 3,
+ "edition": 4,
  "value_add": {
   "fx_rank": {
-   "chg": 0.42,
+   "chg": 0.91,
    "n_weeks": 416,
-   "n_larger": 143,
-   "rank": 144,
-   "pct_rank": 65.6,
-   "start": "2018-12-21"
+   "n_larger": 92,
+   "rank": 93,
+   "pct_rank": 77.9,
+   "start": "2018-12-28"
   },
   "import_cost": {
    "usd": 100000,
-   "mxn_now": 1974270,
-   "mxn_1w": 1965330,
-   "diff": 8940
+   "mxn_now": 1992220,
+   "mxn_1w": 1974270,
+   "diff": 17950
   },
   "thermometer": [
    {
     "key": "inflation",
-    "value": 3.96,
+    "value": 3.88,
     "unit": "%",
     "state": "vigilancia",
     "rule": "band"
    },
    {
     "key": "core",
-    "value": 3.68,
+    "value": 3.65,
     "unit": "%",
     "state": "vigilancia",
     "rule": "band"
@@ -1285,11 +1271,11 @@
    },
    {
     "key": "fx",
-    "value": 0.45,
+    "value": 0.91,
     "unit": "%",
     "state": "estable",
     "rule": "z",
-    "z": 0.34
+    "z": 0.63
    },
    {
     "key": "activity",
@@ -1314,7 +1300,7 @@
      "cpi": 4.63,
      "cpi_month": "2026-10",
      "real": 9.12,
-     "rate_date": "2026-12-01"
+     "rate_date": "2026-12-10"
     },
     {
      "c": "CO",
@@ -1322,7 +1308,7 @@
      "cpi": 6.3,
      "cpi_month": "2026-10",
      "real": 5.95,
-     "rate_date": "2026-11-20"
+     "rate_date": "2026-12-02"
     },
     {
      "c": "MX",
@@ -1330,15 +1316,15 @@
      "cpi": 3.75,
      "cpi_month": "2026-10",
      "real": 2.5,
-     "rate_date": "2026-12-01"
+     "rate_date": "2026-12-10"
     },
     {
      "c": "US",
-     "rate": 3.88,
+     "rate": 4.12,
      "cpi": 3.74,
      "cpi_month": "2026-09",
-     "real": 0.14,
-     "rate_date": "2026-11-30"
+     "real": 0.39,
+     "rate_date": "2026-12-10"
     },
     {
      "c": "CL",
@@ -1346,7 +1332,7 @@
      "cpi": 4.52,
      "cpi_month": "2026-10",
      "real": -0.02,
-     "rate_date": "2026-12-01"
+     "rate_date": "2026-12-10"
     },
     {
      "c": "PE",
@@ -1354,14 +1340,14 @@
      "cpi": 5.25,
      "cpi_month": "2026-10",
      "real": -0.75,
-     "rate_date": "2026-11-30"
+     "rate_date": "2026-12-01"
     }
    ],
    "cpi_month": "2026-10",
    "lagging": {
     "US": "2026-09"
    },
-   "rate_date": "2026-12-01",
+   "rate_date": "2026-12-10",
    "mx_rank": 3,
    "n": 6,
    "mx_prev": {
@@ -1369,12 +1355,12 @@
     "real": 2.8
    }
   },
-  "dollar": null,
-  "thermo_prev": {
-   "tension": 0,
-   "red_es": [],
-   "red_en": [],
-   "run_date": "2026-12-01"
+  "dollar": {
+   "end": "2026-12-04",
+   "usd_mxn_h10": 0.5,
+   "start": "2026-11-27",
+   "usd_brl": 2.54,
+   "usd_broad": 0.48
   }
  }
 }
